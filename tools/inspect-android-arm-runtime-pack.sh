@@ -19,7 +19,6 @@ for tool in curl unzip openssl base64 readelf file; do
 done
 
 printf 'Fetching %s %s metadata...\n' "$PACKAGE" "$VERSION"
-curl --fail --location --retry 3 "$BASE/${LOWER_PACKAGE}.nuspec" -o "$OUT/package.nuspec"
 curl --fail --location --retry 3 "$BASE/${LOWER_PACKAGE}.${VERSION}.nupkg" -o "$ARCHIVE"
 curl --fail --location --retry 3 "$BASE/${LOWER_PACKAGE}.${VERSION}.nupkg.sha512" -o "$ARCHIVE.sha512"
 
@@ -33,6 +32,12 @@ printf 'NuGet SHA-512 verified.\n'
 
 mkdir -p "$OUT/unpacked"
 unzip -oq "$ARCHIVE" -d "$OUT/unpacked"
+NUSPEC="$(find "$OUT/unpacked" -maxdepth 1 -type f -name '*.nuspec' -print -quit)"
+if [[ -z "$NUSPEC" ]]; then
+  printf 'ERROR: NuGet package archive contains no .nuspec metadata file\n' >&2
+  exit 1
+fi
+cp "$NUSPEC" "$OUT/package.nuspec"
 find "$OUT/unpacked" -type f -print | sort > "$OUT/file-list.txt"
 
 {
