@@ -11,7 +11,7 @@ The initial target is Termux on Android with the `armeabi-v7a` userspace ABI (Te
 
 ## Upstream version
 
-The project tracks .NET **11.0.1** / SDK **11.0.101** as its current upstream baseline. This is source-version metadata only; it is not a claim that an Android ARM32 runtime exists.
+The project tracks .NET **11.0.0** / SDK **11.0.100** as its current upstream baseline. This is source-version metadata only; it is not a claim that an Android ARM32 runtime exists.
 
 ## Why this needs a real port
 
