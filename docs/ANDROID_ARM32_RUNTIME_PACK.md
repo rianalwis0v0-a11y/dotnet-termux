@@ -10,7 +10,7 @@ The latest .NET 11 servicing release is **11.0.1**, with SDK **11.0.101**. This 
 
 ## Confirmed upstream package
 
-The official NuGet package `Microsoft.NETCore.App.Runtime.android-arm` exists. The initial inspection downloaded version `11.0.0-rc.3.26522.148`; CI now inspects the stable `11.0.1` package.
+The official NuGet package `Microsoft.NETCore.App.Runtime.android-arm` exists. CI has now downloaded and inspected the stable `11.0.1` package successfully.
 
 The inspected RC package contains real 32-bit ARM ELF shared libraries, including:
 
@@ -28,7 +28,7 @@ The package metadata calls it an internal implementation package not meant for d
 
 ## Confirmed upstream blockers
 
-The official CoreCLR-on-Android build guide currently lists only **x64** and **arm64** as supported Android target architectures; **arm** is explicitly unsupported. This matters because a published `android-arm` runtime pack does not mean the complete CoreCLR build, host stack, or standalone CLI is supported for ARM32.
+The official CoreCLR-on-Android build guide currently lists only **x64** and **arm64** as supported Android target architectures; **arm** is explicitly unsupported. The .NET 11 MAUI documentation still lists the Android ARM32 ABI for app deployment, but that does not mean the standalone CoreCLR build, host stack, or CLI is supported for ARM32. The upstream tracking issue says remaining Android work moved to .NET 12. A community branch (`filipnavara/runtime:android32`) contains an experimental 32-bit build-enablement patch set from early 2025; it was reported to build, but its author explicitly said the binaries were not tested. It is thousands of commits behind the .NET 11 source and is only a porting reference—not a usable drop-in patch.
 
 The NuGet probe also found no published packages named:
 
@@ -65,7 +65,7 @@ DOTNET_RUNTIME_PACK_VERSION=11.0.1 bash tools/inspect-android-arm-runtime-pack.s
 
 A real Termux CLI still requires a supported or newly implemented ARM32 Android CoreCLR build, plus compatible `hostfxr`, `hostpolicy`, and a `dotnet` muxer. The current upstream Android build matrix explicitly excludes ARM32, so this is an upstream porting task—not just package assembly.
 
-1. Audit the runtime source for ARM32 Android build blockers and determine whether the historical ARM32 bring-up patches can be rebased on .NET 11.0.1.
+1. Audit the historical ARM32 bring-up patch set and rebase only the necessary changes onto the .NET 11.0.1 runtime source; verify every patch against the current source before using it.
 2. Build CoreCLR/JIT and corehost components against the Android NDK for `armeabi-v7a`; do not reuse glibc `linux-arm` binaries.
 3. Add a native host that launches a minimal managed console application without requiring an APK/JNI startup path.
 4. Run runtime, GC, threading, file/network I/O, and managed-app tests on the actual ARM32 Termux device.
