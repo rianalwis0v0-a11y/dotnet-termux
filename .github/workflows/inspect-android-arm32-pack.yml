@@ -18,6 +18,7 @@ on:
       - work/dotnet11-arm32-bionic
     paths:
       - "tools/inspect-android-arm-runtime-pack.sh"
+      - "tools/probe-arm32-host-packages.sh"
       - "docs/ANDROID_ARM32_RUNTIME_PACK.md"
       - ".github/workflows/inspect-android-arm32-pack.yml"
 
