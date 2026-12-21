@@ -6,7 +6,7 @@ on:
       dotnet_version:
         description: .NET release version to inspect
         required: true
-        default: "11.0.0"
+        default: "11.0.1"
   pull_request:
     paths:
       - "tools/inspect-android-arm-runtime-pack.sh"
@@ -39,7 +39,8 @@ jobs:
 
       - name: Inspect official NuGet runtime pack
         env:
-          DOTNET_RUNTIME_PACK_VERSION: '11.0.0-rc.3.26522.148'
+          DOTNET_RUNTIME_PACK_VERSION: '11.0.1'
+          DOTNET_PACKAGE_VERSION: '11.0.1'
         run: |
           bash -n tools/inspect-android-arm-runtime-pack.sh
           bash -n tools/probe-arm32-host-packages.sh
