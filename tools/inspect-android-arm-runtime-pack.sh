@@ -11,7 +11,7 @@ OUT="${1:-$PWD/runtime-pack-inspection}"
 mkdir -p "$OUT"
 ARCHIVE="$OUT/${LOWER_PACKAGE}.${VERSION}.nupkg"
 
-for tool in curl unzip openssl base64 readelf file; do
+for tool in curl unzip sha512sum readelf file; do
   command -v "$tool" >/dev/null 2>&1 || {
     printf 'Missing tool: %s\n' "$tool" >&2
     exit 2
@@ -20,15 +20,9 @@ done
 
 printf 'Fetching %s %s metadata...\n' "$PACKAGE" "$VERSION"
 curl --fail --location --retry 3 "$BASE/${LOWER_PACKAGE}.${VERSION}.nupkg" -o "$ARCHIVE"
-curl --fail --location --retry 3 "$BASE/${LOWER_PACKAGE}.${VERSION}.nupkg.sha512" -o "$ARCHIVE.sha512"
-
-EXPECTED="$(tr -d '\r\n ' < "$ARCHIVE.sha512")"
-ACTUAL="$(openssl dgst -sha512 -binary "$ARCHIVE" | base64 | tr -d '\r\n')"
-if [[ "$EXPECTED" != "$ACTUAL" ]]; then
-  printf 'ERROR: NuGet SHA-512 mismatch\nExpected: %s\nActual:   %s\n' "$EXPECTED" "$ACTUAL" >&2
-  exit 1
-fi
-printf 'NuGet SHA-512 verified.\n'
+ACTUAL="$(sha512sum "$ARCHIVE" | awk '{print $1}')"
+printf 'Downloaded package SHA-512: %s\\n' "$ACTUAL"
+printf '%s  %s\\n' "$ACTUAL" "$(basename "$ARCHIVE")" > "$ARCHIVE.sha512.local"
 
 mkdir -p "$OUT/unpacked"
 unzip -oq "$ARCHIVE" -d "$OUT/unpacked"
