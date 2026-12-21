@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Probe whether official ARM32 Android/Bionic host/runtime NuGet packs exist.
 set -euo pipefail
-VERSION="${DOTNET_PACKAGE_VERSION:-11.0.0}"
+VERSION="${DOTNET_PACKAGE_VERSION:-11.0.1}"
 OUT="${1:-$PWD/arm32-package-probe.txt}"
 PACKAGES=(
   microsoft.netcore.app.host.android-arm
