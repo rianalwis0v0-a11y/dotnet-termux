@@ -15,13 +15,14 @@ The previous scripts could report a successful installation even when `dotnet --
 - libc: Bionic
 - Package architecture: Termux `arm`
 - Desired interface: `pkg install dotnet`
-- Upstream baseline: .NET 11.0.0 (latest stable as of 2026-12-21)
+- Upstream baseline: .NET 11.0.1 / SDK 11.0.101 (latest .NET 11 servicing release as of 2026-12-21)
 
 ## Required engineering work
 
 1. Build the .NET host, hostfxr, hostpolicy, CoreCLR and JIT for Android ARM32/Bionic. A Linux `linux-arm` build is not acceptable.
 2. Resolve upstream runtime build-system and PAL gaps for Android ARM32. Android ARM64 support does not imply Android ARM32 support.
-3. Resolve the upstream distinction: .NET 11 Android application runtime packs list `android-arm` / `armeabi-v7a`, but the current CoreCLR-on-Android build guide lists only `x64` and `arm64` as supported CoreCLR build targets. An app runtime pack is not proof that a standalone Termux host/CoreCLR toolchain is available. Confirm which runtime implementation and host components those ARM32 packs contain before reusing them.\n4. Build in a reproducible Termux package build environment using the NDK/Termux toolchain.
+3. The published .NET 11 Android ARM32 runtime pack contains CoreCLR/JIT and native support libraries, but no standalone `dotnet`, `hostfxr`, or `hostpolicy`. The official CoreCLR-on-Android build guide currently lists x64 and arm64 as supported targets and explicitly excludes ARM32.
+4. Build in a reproducible Android NDK/Termux package build environment.
 5. Run the resulting binaries on a real ARM32 Android/Termux device.
 6. Verify `dotnet --info`, `dotnet --version`, managed execution, GC, threads, file/network I/O, and SDK compilation before calling it usable.
 7. Only then submit a package recipe to `termux/termux-packages`.
@@ -50,5 +51,6 @@ For the target device, expected values include `armv8l`, `arm`, and `armeabi-v7a
 
 - .NET releases: https://github.com/dotnet/core
 - .NET runtime source/build: https://github.com/dotnet/runtime
+- CoreCLR Android build matrix: https://github.com/dotnet/runtime/blob/main/docs/workflow/building/coreclr/android.md
 - Termux package build system: https://github.com/termux/termux-packages
 - Termux package creation guide: https://github.com/termux/termux-packages/wiki/Creating-new-package
