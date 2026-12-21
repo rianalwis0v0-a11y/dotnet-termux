@@ -23,8 +23,8 @@ done
 printf 'Fetching published ARM32 pack %s %s...\n' "$PACKAGE" "$VERSION"
 curl --fail --location --retry 3 "$BASE/${LOWER_PACKAGE}.${VERSION}.nupkg" -o "$ARCHIVE"
 ACTUAL="$(sha512sum "$ARCHIVE" | awk '{print $1}')"
-printf 'Downloaded package SHA-512: %s\\n' "$ACTUAL"
-printf '%s  %s\\n' "$ACTUAL" "$(basename "$ARCHIVE")" > "$ARCHIVE.sha512.local"
+printf 'Downloaded package SHA-512: %s\n' "$ACTUAL"
+printf '%s  %s\n' "$ACTUAL" "$(basename "$ARCHIVE")" > "$ARCHIVE.sha512.local"
 
 mkdir -p "$OUT/unpacked"
 unzip -oq "$ARCHIVE" -d "$OUT/unpacked"
