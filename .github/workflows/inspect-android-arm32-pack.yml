@@ -10,6 +10,7 @@ on:
   pull_request:
     paths:
       - "tools/inspect-android-arm-runtime-pack.sh"
+      - "tools/probe-arm32-host-packages.sh"
       - "docs/ANDROID_ARM32_RUNTIME_PACK.md"
       - ".github/workflows/inspect-android-arm32-pack.yml"
   push:
@@ -37,10 +38,12 @@ jobs:
 
       - name: Inspect official NuGet runtime pack
         env:
-          DOTNET_VERSION: ${{ github.event.inputs.dotnet_version || '11.0.0' }}
+          DOTNET_RUNTIME_PACK_VERSION: '11.0.0-rc.3.26522.148'
         run: |
           bash -n tools/inspect-android-arm-runtime-pack.sh
+          bash -n tools/probe-arm32-host-packages.sh
           bash tools/inspect-android-arm-runtime-pack.sh "$RUNNER_TEMP/android-arm-pack"
+          bash tools/probe-arm32-host-packages.sh "$RUNNER_TEMP/android-arm-pack/arm32-package-probe.txt"
 
       - name: Upload inspection report
         uses: actions/upload-artifact@v4
@@ -50,5 +53,6 @@ jobs:
             ${{ runner.temp }}/android-arm-pack/elf-report.txt
             ${{ runner.temp }}/android-arm-pack/file-list.txt
             ${{ runner.temp }}/android-arm-pack/package.nuspec
+            ${{ runner.temp }}/android-arm-pack/arm32-package-probe.txt
           if-no-files-found: error
           retention-days: 14
