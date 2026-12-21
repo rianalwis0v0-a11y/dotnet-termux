@@ -1,16 +1,16 @@
 # dotnet-termux target metadata
-# This file describes the intended upstream baseline, NOT a working binary.
+# Upstream release baseline only; no working Android ARM32 CLI is claimed.
 
-DOTNET_UPSTREAM_VERSION=11.0.1
-DOTNET_SDK_VERSION=11.0.101
+DOTNET_UPSTREAM_VERSION=11.0.0
+DOTNET_SDK_VERSION=11.0.100
 TARGET_OS=android
 TARGET_ABI=armeabi-v7a
 TARGET_TERMUX_ARCH=arm
 TARGET_LIBC=bionic
 TARGET_RID=android-arm
 BUILD_STATUS=not-built
-RUNTIME_STATUS=unsupported-until-verified
+RUNTIME_STATUS=investigating-upstream-runtime-pack
 LAST_REVIEWED=2026-12-21
 
-# No ARM32 Android runtime artifacts have been produced or validated yet.
-# Do not interpret these values as a compatibility claim.
+# The Android ARM32 runtime pack exists, but standalone CoreCLR host/CLI
+# support must be separately verified and tested on a real device.
