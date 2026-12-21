@@ -1,44 +1,65 @@
 # ARM32 runtime-pack investigation (December 2026)
 
-## What the upstream documentation says
+## Device target
 
-.NET 11 supports Android application RIDs including `android-arm` (`armeabi-v7a`). The release publishes a package named `Microsoft.NETCore.App.Runtime.android-arm`. This is a CoreCLR runtime pack and is the first artifact to inspect; do not confuse it with the legacy `Microsoft.NETCore.App.Runtime.Mono.android-arm` package.
+The target is a 32-bit Android userspace: Termux reports architecture `arm`, Android reports `armeabi-v7a`, and the kernel reports `armv8l`. This is Android/Bionic, not GNU/Linux/glibc.
 
-However, the standalone CoreCLR Android build guide still lists `arm` as unsupported for building CoreCLR from source (it lists x64 and arm64). Android app packaging support therefore does not prove that a standalone `dotnet` host, hostfxr, hostpolicy, SDK, or Termux CLI is available for ARM32.
+## Confirmed upstream package
 
-## Investigation hypothesis
+The official NuGet package `Microsoft.NETCore.App.Runtime.android-arm` exists. The inspection workflow downloaded and unpacked version `11.0.0-rc.3.26522.148` successfully.
 
-The Android ARM32 runtime pack may contain a usable ARM32/Bionic CoreCLR runtime library set, but an APK's runtime pack is not a complete command-line installation. We need to inspect the package contents and ELF metadata, then determine whether the host executable and hostfxr/hostpolicy can be built or reused without Android application startup glue.
+The package contains real 32-bit ARM ELF shared libraries, including:
 
-## First reproducible probe
+- `libcoreclr.so`
+- `libclrjit.so`
+- `libSystem.Native.so`
+- `libSystem.Globalization.Native.so`
+- `libSystem.IO.Compression.Native.so`
+- `libSystem.Security.Cryptography.Native.Android.so`
+- diagnostic libraries `libmscordaccore.so` and `libmscordbi.so`
 
-On Termux or Linux, install the inspection tools and run:
+The inspected ELF files report ELF32, ARM/EABI5. Their dynamic dependencies include Android libraries such as `liblog.so`, plus `libc.so`, `libdl.so`, and `libm.so`. This is strong evidence that the pack is built for Android's native environment, but it is **not** evidence that the pack alone can launch a standalone CLI.
+
+The package metadata calls it an internal implementation package not meant for direct consumption. The package contains no standalone `dotnet` executable, `hostfxr`, or `hostpolicy` in its file inventory. It is a runtime pack, not a complete installation.
+
+## Important distinction: Linux ARM versus Bionic
+
+NuGet publishes `Microsoft.NETCore.App.Runtime.linux-arm` and `Microsoft.NETCore.App.Host.linux-arm`, but these are Linux ARM assets and must not be assumed to run on Android/Bionic. The `linux-bionic` runtime line surfaced in upstream research is ARM64-focused; this investigation has not established an official `linux-bionic-arm` runtime/host package.
+
+The Android ARM pack is therefore the best confirmed ARM32 CoreCLR starting point. The missing work is a compatible standalone host stack and validation of CoreCLR initialization outside an APK/Android app process.
+
+## Reproduce the inspection
+
+On Termux or Linux, install:
 
 ```sh
 pkg install curl unzip coreutils binutils file
 bash tools/inspect-android-arm-runtime-pack.sh
 ```
 
-The script downloads the pinned NuGet package, verifies its SHA-512 against NuGet's sidecar, extracts it into a local inspection directory, lists its files, and reports ELF class, machine, interpreter, SONAME, and NEEDED entries. It does not install or execute the runtime.
+The script downloads the pinned NuGet package, calculates a local SHA-512 digest, extracts it, lists files, and reports ELF metadata. It does not install or execute the runtime.
 
-Set `DOTNET_VERSION` to inspect another release, for example:
+Override the package version with:
 
 ```sh
-DOTNET_VERSION=11.0.0 bash tools/inspect-android-arm-runtime-pack.sh
+DOTNET_RUNTIME_PACK_VERSION=11.0.0-rc.3.26522.148 bash tools/inspect-android-arm-runtime-pack.sh
 ```
 
-## Decision gates
+## Next engineering steps
 
-1. Confirm the package is the actual `Microsoft.NETCore.App.Runtime.android-arm` CoreCLR pack, not the legacy Mono pack.
-2. Confirm native ELF files are 32-bit ARM and linked for Android/Bionic.
-3. Identify runtime files (`libcoreclr.so`, `libclrjit.so`, framework libraries) versus Android app startup glue.
-4. Determine whether a matching ARM32 `dotnet` apphost, hostfxr, and hostpolicy exist in official NuGet/runtime assets. Do not assume they do.
-5. If runtime libraries exist but CLI host components do not, investigate building the host components against Bionic and reusing the supported runtime pack.
-6. Execute a minimal managed console app on a real Android ARM32 device before writing a package recipe.
+1. Inspect the matching Android ARM host package, if published, for apphost/host assets.
+2. Inspect the .NET 11 Android SDK/runtime packaging targets to understand how the Android runtime pack is wired into app startup.
+3. Determine whether `hostfxr` and `hostpolicy` can be built for Android ARM32/Bionic using the NDK and existing runtime pack.
+4. Build a minimal native host that loads CoreCLR without requiring Java/JNI app startup.
+5. Run a minimal managed console application on the actual ARM32 Termux device.
+6. Only after that, create a Termux package recipe.
+
+Do not use the official `linux-arm` host/runtime as a substitute: that target is not interchangeable with Android/Bionic. Do not add an installable package recipe until the real-device test passes.
 
 ## References
 
-- .NET 11 release package inventory: https://github.com/dotnet/core/blob/main/release-notes/11.0/11.0.0/11.0.0.md
-- Android runtime identifiers and ABIs: https://learn.microsoft.com/dotnet/android/building-apps/build-properties
-- CoreCLR Android build matrix: https://github.com/dotnet/runtime/blob/main/docs/workflow/building/coreclr/android.md
-- Termux package recipe requirements: https://github.com/termux/termux-packages/wiki/Creating-new-package
+- [Android ARM runtime pack](https://www.nuget.org/packages/Microsoft.NETCore.App.Runtime.android-arm)
+- [Linux ARM runtime pack](https://www.nuget.org/packages/Microsoft.NETCore.App.Runtime.linux-arm)
+- [Linux ARM host pack](https://www.nuget.org/packages/Microsoft.NETCore.App.Host.linux-arm)
+- [CoreCLR Android build guide](https://github.com/dotnet/runtime/blob/main/docs/workflow/building/coreclr/android.md)
+- [Termux package recipe requirements](https://github.com/termux/termux-packages/wiki/Creating-new-package)
