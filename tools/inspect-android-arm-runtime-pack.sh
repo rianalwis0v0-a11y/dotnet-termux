@@ -3,7 +3,9 @@
 # Run on Termux or a Linux host with curl, unzip, sha512sum, readelf, file.
 set -euo pipefail
 
-VERSION="${DOTNET_VERSION:-11.0.0}"
+# The final 11.0.0 android-arm package is not published on NuGet.
+# Pin the newest published ARM32 package explicitly; it is an RC, not final .NET 11.
+VERSION="${DOTNET_RUNTIME_PACK_VERSION:-11.0.0-rc.3.26522.148}"
 PACKAGE="microsoft.netcore.app.runtime.android-arm"
 LOWER_PACKAGE="${PACKAGE,,}"
 BASE="https://api.nuget.org/v3-flatcontainer/${LOWER_PACKAGE}/${VERSION}"
@@ -18,7 +20,7 @@ for tool in curl unzip sha512sum readelf file; do
   }
 done
 
-printf 'Fetching %s %s metadata...\n' "$PACKAGE" "$VERSION"
+printf 'Fetching published ARM32 pack %s %s...\n' "$PACKAGE" "$VERSION"
 curl --fail --location --retry 3 "$BASE/${LOWER_PACKAGE}.${VERSION}.nupkg" -o "$ARCHIVE"
 ACTUAL="$(sha512sum "$ARCHIVE" | awk '{print $1}')"
 printf 'Downloaded package SHA-512: %s\\n' "$ACTUAL"
