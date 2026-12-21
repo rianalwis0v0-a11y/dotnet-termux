@@ -21,10 +21,10 @@ The previous scripts could report a successful installation even when `dotnet --
 
 1. Build the .NET host, hostfxr, hostpolicy, CoreCLR and JIT for Android ARM32/Bionic. A Linux `linux-arm` build is not acceptable.
 2. Resolve upstream runtime build-system and PAL gaps for Android ARM32. Android ARM64 support does not imply Android ARM32 support.
-3. Build in a reproducible Termux package build environment using the NDK/Termux toolchain.
-4. Run the resulting binaries on a real ARM32 Android/Termux device.
-5. Verify `dotnet --info`, `dotnet --version`, managed execution, GC, threads, file/network I/O, and SDK compilation before calling it usable.
-6. Only then submit a package recipe to `termux/termux-packages`.
+3. Resolve the upstream distinction: .NET 11 Android application runtime packs list `android-arm` / `armeabi-v7a`, but the current CoreCLR-on-Android build guide lists only `x64` and `arm64` as supported CoreCLR build targets. An app runtime pack is not proof that a standalone Termux host/CoreCLR toolchain is available. Confirm which runtime implementation and host components those ARM32 packs contain before reusing them.\n4. Build in a reproducible Termux package build environment using the NDK/Termux toolchain.
+5. Run the resulting binaries on a real ARM32 Android/Termux device.
+6. Verify `dotnet --info`, `dotnet --version`, managed execution, GC, threads, file/network I/O, and SDK compilation before calling it usable.
+7. Only then submit a package recipe to `termux/termux-packages`.
 
 ## Safe diagnostics
 
