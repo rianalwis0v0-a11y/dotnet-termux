@@ -1,0 +1,54 @@
+name: Inspect .NET Android ARM32 runtime pack
+
+on:
+  workflow_dispatch:
+    inputs:
+      dotnet_version:
+        description: .NET release version to inspect
+        required: true
+        default: "11.0.0"
+  pull_request:
+    paths:
+      - "tools/inspect-android-arm-runtime-pack.sh"
+      - "docs/ANDROID_ARM32_RUNTIME_PACK.md"
+      - ".github/workflows/inspect-android-arm32-pack.yml"
+  push:
+    branches:
+      - work/dotnet11-arm32-bionic
+    paths:
+      - "tools/inspect-android-arm-runtime-pack.sh"
+      - "docs/ANDROID_ARM32_RUNTIME_PACK.md"
+      - ".github/workflows/inspect-android-arm32-pack.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install inspection tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes curl unzip openssl binutils file
+
+      - name: Inspect official NuGet runtime pack
+        env:
+          DOTNET_VERSION: ${{ github.event.inputs.dotnet_version || '11.0.0' }}
+        run: |
+          bash -n tools/inspect-android-arm-runtime-pack.sh
+          bash tools/inspect-android-arm-runtime-pack.sh "$RUNNER_TEMP/android-arm-pack"
+
+      - name: Upload inspection report
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-arm-runtime-pack-inspection
+          path: |
+            ${{ runner.temp }}/android-arm-pack/elf-report.txt
+            ${{ runner.temp }}/android-arm-pack/file-list.txt
+            ${{ runner.temp }}/android-arm-pack/package.nuspec
+          if-no-files-found: error
+          retention-days: 14
