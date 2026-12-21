@@ -7,6 +7,7 @@ on:
       - work/dotnet11-arm32-bionic
     paths:
       - ".github/workflows/experimental-android-arm32-build.yml"
+      - "tools/arm32-build-probe-trigger.txt"
 
 permissions:
   contents: read
@@ -19,7 +20,7 @@ jobs:
       - name: Install native build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install --yes             clang cmake cpio build-essential python3 curl git lldb llvm             liblldb-dev libunwind8 libunwind8-dev gettext libicu-dev             liblttng-ust-dev libssl-dev libkrb5-dev ninja-build unzip
+          sudo apt-get install --yes clang cmake cpio build-essential python3 curl git lldb llvm liblldb-dev libunwind8 libunwind8-dev gettext libicu-dev liblttng-ust-dev libssl-dev libkrb5-dev ninja-build unzip
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -27,19 +28,21 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install Android NDK and SDK platform
+      - name: Configure preinstalled Android SDK
         run: |
-          yes | sdkmanager --licenses
-          sdkmanager --install             "platform-tools"             "platforms;android-33"             "build-tools;33.0.1"             "ndk;23.2.8568313"
-          echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> "$GITHUB_ENV"
-          echo "ANDROID_NDK_ROOT=$ANDROID_HOME/ndk/23.2.8568313" >> "$GITHUB_ENV"
+          SDK_ROOT="/usr/local/lib/android/sdk"
+          SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -name sdkmanager -type f | sort | tail -n 1)"
+          test -x "$SDKMANAGER"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_ROOT=$SDK_ROOT/ndk/23.2.8568313" >> "$GITHUB_ENV"
+          echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
+          yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses || true
+          "$SDKMANAGER" --sdk_root="$SDK_ROOT" --install "platform-tools" "platforms;android-33" "build-tools;33.0.1" "ndk;23.2.8568313"
 
       - name: Clone experimental ARM32 bring-up branch
         run: |
-          git clone --depth 1 --branch android32 --recurse-submodules             https://github.com/filipnavara/runtime.git runtime
+          git clone --depth 1 --branch android32 --recurse-submodules https://github.com/filipnavara/runtime.git runtime
           git -C runtime rev-parse HEAD | tee runtime-commit.txt
 
       - name: Build ARM32 Android CoreCLR, host and packs
@@ -48,7 +51,7 @@ jobs:
           DOTNET_CLI_TELEMETRY_OPTOUT: "1"
           DOTNET_MULTILEVEL_LOOKUP: "0"
         run: |
-          ./build.sh clr.runtime+clr.alljits+clr.corelib+clr.nativecorelib+clr.tools+clr.packages+libs+host+packs             -os android -arch arm -c Release
+          ./build.sh clr.runtime+clr.alljits+clr.corelib+clr.nativecorelib+clr.tools+clr.packages+libs+host+packs -os android -arch arm -c Release
 
       - name: Upload ARM32 build artifacts
         if: always()
