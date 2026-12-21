@@ -15,7 +15,7 @@ The previous scripts could report a successful installation even when `dotnet --
 - libc: Bionic
 - Package architecture: Termux `arm`
 - Desired interface: `pkg install dotnet`
-- Upstream baseline: .NET 11.0.1 (latest stable as of 2026-12-21)
+- Upstream baseline: .NET 11.0.0 (latest stable as of 2026-12-21)
 
 ## Required engineering work
 
