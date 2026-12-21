@@ -1,8 +1,8 @@
 # dotnet-termux target metadata
 # Upstream release baseline only; no working Android ARM32 CLI is claimed.
 
-DOTNET_UPSTREAM_VERSION=11.0.0
-DOTNET_SDK_VERSION=11.0.100
+DOTNET_UPSTREAM_VERSION=11.0.1
+DOTNET_SDK_VERSION=11.0.101
 TARGET_OS=android
 TARGET_ABI=armeabi-v7a
 TARGET_TERMUX_ARCH=arm
